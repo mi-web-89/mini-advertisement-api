@@ -44,8 +44,4 @@ func main() {
 		log.Fatalf("failed to create role type: %v\n", err)
 	}
 
-	rentStatusTypeSQL := "CREATE TYPE rent_status AS ENUM ('pending','on_delivery','rented','returned','cancelled')"
-	if err := createTypeIfNotExists(repository, "rent_status", rentStatusTypeSQL); err != nil {
-		log.Fatalf("failed to create rent_status type: %v\n", err)
-	}
 }
