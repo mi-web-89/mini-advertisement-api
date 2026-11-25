@@ -6,7 +6,7 @@ package users
 
 import (
 	"context"
-	"mini-advertisement-api/users"
+	"mini-advertisement-api/modules/users"
 
 	mock "github.com/stretchr/testify/mock"
 )

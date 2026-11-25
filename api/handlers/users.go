@@ -2,11 +2,11 @@ package handlers
 
 import (
 	"mini-advertisement-api/api/middlewares"
+	usersPkg "mini-advertisement-api/modules/users"
 	"mini-advertisement-api/pkg/constant"
 	"mini-advertisement-api/pkg/dtos"
 	"mini-advertisement-api/pkg/fileupload"
 	"mini-advertisement-api/pkg/utils"
-	usersPkg "mini-advertisement-api/users"
 	"net/http"
 	"path/filepath"
 	"strings"
