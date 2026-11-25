@@ -4,8 +4,8 @@ import (
 	"mini-advertisement-api/api/handlers"
 	"mini-advertisement-api/api/middlewares"
 	"mini-advertisement-api/auth"
+	"mini-advertisement-api/modules/users"
 	"mini-advertisement-api/pkg/fileupload"
-	"mini-advertisement-api/users"
 
 	"github.com/cloudinary/cloudinary-go/v2"
 	"github.com/gofiber/fiber/v3"
@@ -38,7 +38,7 @@ func NewApp(repository *gorm.DB, cld *cloudinary.Cloudinary, jwtConfig middlewar
 	jwtMiddleware := jwtConfig.Init()
 
 	app.Use(logMiddleware.Init())
-	app.Use(helmet.New())
+	app.Use(helmet.New()) // menambahkan header keamanan HTTP
 
 	authRoutes := app.Group("/api/v1/auth")
 

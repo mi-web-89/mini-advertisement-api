@@ -1,7 +1,7 @@
 package utils
 
 import (
-	"go-fiber-starter/db/models"
+	"mini-advertisement-api/db/models"
 	"strconv"
 
 	"time"

@@ -3,9 +3,9 @@ package ai
 import (
 	"encoding/json"
 	"fmt"
-	"go-fiber-starter/pkg/clients"
-	"go-fiber-starter/pkg/constant"
-	"go-fiber-starter/pkg/utils"
+	"mini-advertisement-api/pkg/clients"
+	"mini-advertisement-api/pkg/constant"
+	"mini-advertisement-api/pkg/utils"
 	"net/http"
 )
 
