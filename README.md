@@ -13,6 +13,8 @@ Batteries-included Go Fiber Starter Project
   - 📁 File Upload with Cloudinary
   - 🚚 RajaOngkir API Client
   - ⚙️ App configuration with Viper
+- graceful shutdown
+- validator with go-playground/validator 
 
 ## 💿 Tech Stacks
 
