@@ -43,6 +43,8 @@ func (config *DBConfig) InitDB() *gorm.DB {
 func MigrateDB(db *gorm.DB) {
 	err := db.AutoMigrate(
 		&models.User{},
+		&models.Product{},
+		&models.Ad{},
 	)
 
 	if err != nil {

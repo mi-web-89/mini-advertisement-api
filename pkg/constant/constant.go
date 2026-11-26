@@ -45,3 +45,7 @@ var ALLOWED_EXTENSIONS map[string]bool = map[string]bool{
 const (
 	RESOURCE_IMAGE = "image"
 )
+
+const (
+	INVALID_ID_MESSAGE = "invalid id"
+)
