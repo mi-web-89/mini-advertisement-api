@@ -4,6 +4,8 @@ import (
 	"mini-advertisement-api/api/handlers"
 	"mini-advertisement-api/api/middlewares"
 	"mini-advertisement-api/auth"
+	"mini-advertisement-api/modules/ads"
+	"mini-advertisement-api/modules/products"
 	"mini-advertisement-api/modules/users"
 	"mini-advertisement-api/pkg/fileupload"
 
@@ -19,13 +21,17 @@ import (
 func NewApp(repository *gorm.DB, cld *cloudinary.Cloudinary, jwtConfig middlewares.JWTConfig) *fiber.App {
 	var (
 		app      = fiber.New()
-		uploader = fileupload.InitUploader(cld)
+		uploader = &fileupload.CloudinaryUploader{Cld: cld}
 
-		authService = auth.New(repository)
-		userService = users.New(repository)
+		authService    = auth.New(repository)
+		userService    = users.New(repository)
+		productService = products.New(repository)
+		adService      = ads.New(repository)
 
-		authHandler  = handlers.NewAuth(authService, jwtConfig)
-		usersHandler = handlers.NewUsers(userService, uploader)
+		authHandler    = handlers.NewAuth(authService, jwtConfig)
+		usersHandler   = handlers.NewUsers(userService, uploader)
+		productHandler = handlers.NewProducts(productService)
+		adHandler      = handlers.NewAds(adService, uploader)
 	)
 
 	logger, _ := zap.NewProduction()
@@ -49,6 +55,20 @@ func NewApp(repository *gorm.DB, cld *cloudinary.Cloudinary, jwtConfig middlewar
 
 	userRoutes.Get("/profile", usersHandler.GetProfile)
 	userRoutes.Patch("/profile/edit", middlewares.ValidateBody(&users.EditProfileRequest{}), usersHandler.EditProfile)
+
+	productRoutes := app.Group("api/v1", jwtMiddleware, middlewares.VerifyToken())
+	productRoutes.Get("/products", productHandler.GetAll)
+	productRoutes.Get("/products/:id", productHandler.GetById)
+	productRoutes.Post("/products", middlewares.VerifyAdmin(), middlewares.ValidateBody(&products.ProductRequest{}), productHandler.Create)
+	productRoutes.Patch("/products/:id", middlewares.VerifyAdmin(), middlewares.ValidateBody(&products.ProductRequest{}), productHandler.Update)
+	productRoutes.Delete("/products/:id", middlewares.VerifyAdmin(), productHandler.Delete)
+
+	adRoutes := app.Group("api/v1", jwtMiddleware, middlewares.VerifyToken())
+	adRoutes.Get("/ads", adHandler.GetAll)
+	adRoutes.Get("/ads/:id", adHandler.GetById)
+	adRoutes.Post("/ads", middlewares.VerifyAdmin(), middlewares.ValidateBody(&ads.AdRequest{}), adHandler.Create)
+	adRoutes.Patch("/ads/:id", middlewares.VerifyAdmin(), middlewares.ValidateBody(&ads.AdRequest{}), adHandler.Update)
+	adRoutes.Delete("/ads/:id", middlewares.VerifyAdmin(), adHandler.Delete)
 
 	return app
 }
