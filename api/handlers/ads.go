@@ -51,6 +51,22 @@ func (a Ads) GetAll(ctx fiber.Ctx) error {
 	})
 }
 
+func (a Ads) GetInfo(ctx fiber.Ctx) error {
+	info, err := a.ads.GetInfo(ctx.Context())
+	if err != nil {
+		return ctx.Status(http.StatusInternalServerError).JSON(dtos.Response[any]{
+			Status:  "failed",
+			Message: "fetch ads info failed",
+		})
+	}
+
+	return ctx.Status(http.StatusOK).JSON(dtos.Response[ads.AdsInfo]{
+		Status:  "success",
+		Message: "ads info",
+		Data:    info,
+	})
+}
+
 func (b Ads) GetById(ctx fiber.Ctx) error {
 	param := ctx.Params("id")
 

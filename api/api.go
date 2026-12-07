@@ -65,6 +65,7 @@ func NewApp(repository *gorm.DB, cld *cloudinary.Cloudinary, jwtConfig middlewar
 
 	adRoutes := app.Group("api/v1", jwtMiddleware, middlewares.VerifyToken())
 	adRoutes.Get("/ads", adHandler.GetAll)
+	adRoutes.Get("/ads/info", adHandler.GetInfo)
 	adRoutes.Get("/ads/:id", adHandler.GetById)
 	adRoutes.Post("/ads", middlewares.VerifyAdmin(), middlewares.ValidateBody(&ads.AdRequest{}), adHandler.Create)
 	adRoutes.Patch("/ads/:id", middlewares.VerifyAdmin(), middlewares.ValidateBody(&ads.AdRequest{}), adHandler.Update)

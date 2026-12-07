@@ -31,3 +31,11 @@ type AdRequest struct {
 	ImageID    string
 	File       *multipart.FileHeader
 }
+
+type AdsInfo struct {
+	NumOfAds       uint `json:"num_of_ads"`
+	NumOfProducts  uint `json:"num_of_products"`
+	TotalEngagment uint `json:"total_engagement"`
+	TopAds         Ad   `json:"top_ads"`
+	WorstAds       Ad   `json:"worst_ads"`
+}
