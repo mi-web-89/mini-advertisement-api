@@ -1,6 +1,8 @@
 package api
 
 import (
+	"time"
+
 	"mini-advertisement-api/api/handlers"
 	"mini-advertisement-api/api/middlewares"
 	"mini-advertisement-api/auth"
@@ -47,12 +49,10 @@ func NewApp(repository *gorm.DB, cld *cloudinary.Cloudinary, jwtConfig middlewar
 	app.Use(helmet.New()) // menambahkan header keamanan HTTP
 
 	authRoutes := app.Group("/api/v1/auth")
-
-	authRoutes.Post("/register", middlewares.ValidateBody(&auth.RegisterRequest{}), authHandler.Register)
-	authRoutes.Post("/login", middlewares.ValidateBody(&auth.LoginRequest{}), authHandler.Login)
+	authRoutes.Post("/register", middlewares.RateLimiter(10, time.Minute), middlewares.ValidateBody(&auth.RegisterRequest{}), authHandler.Register)
+	authRoutes.Post("/login", middlewares.RateLimiter(10, time.Minute), middlewares.ValidateBody(&auth.LoginRequest{}), authHandler.Login)
 
 	userRoutes := app.Group("/api/v1", jwtMiddleware, middlewares.VerifyToken())
-
 	userRoutes.Get("/profile", usersHandler.GetProfile)
 	userRoutes.Patch("/profile/edit", middlewares.ValidateBody(&users.EditProfileRequest{}), usersHandler.EditProfile)
 

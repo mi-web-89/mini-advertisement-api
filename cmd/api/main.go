@@ -53,7 +53,6 @@ func main() {
 	defer stop()
 
 	go func() {
-
 		var cloudinary = cloudinaryConfig.InitCloudinary()
 
 		repository = dbConfig.InitDB()
