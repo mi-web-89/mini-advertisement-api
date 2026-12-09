@@ -5,8 +5,8 @@ import (
 
 	"mini-advertisement-api/api/handlers"
 	"mini-advertisement-api/api/middlewares"
-	"mini-advertisement-api/auth"
 	"mini-advertisement-api/modules/ads"
+	"mini-advertisement-api/modules/auth"
 	"mini-advertisement-api/modules/products"
 	"mini-advertisement-api/modules/users"
 	"mini-advertisement-api/pkg/fileupload"

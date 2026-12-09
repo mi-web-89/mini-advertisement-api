@@ -2,8 +2,8 @@ package handlers
 
 import (
 	"mini-advertisement-api/api/middlewares"
-	"mini-advertisement-api/auth"
 	"mini-advertisement-api/db/models"
+	"mini-advertisement-api/modules/auth"
 	"mini-advertisement-api/pkg/dtos"
 	"mini-advertisement-api/pkg/utils"
 	"net/http"
