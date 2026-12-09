@@ -1,6 +1,7 @@
 package constant
 
 const PORT = "PORT"
+const APP_MODE = "APP_MODE"
 
 const (
 	DB_HOST     = "DB_HOST"

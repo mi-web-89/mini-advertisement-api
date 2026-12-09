@@ -1,14 +1,35 @@
 package middlewares
 
 import (
-	zapMiddleware "github.com/gofiber/contrib/v3/zap"
+	appLogger "mini-advertisement-api/pkg/logger"
+	"time"
+
 	"github.com/gofiber/fiber/v3"
 )
 
 type LoggerConfig struct {
-	Config zapMiddleware.Config
+	Logger appLogger.Logger
 }
 
-func (c *LoggerConfig) Init() fiber.Handler {
-	return zapMiddleware.New(c.Config)
+func (c LoggerConfig) Init() fiber.Handler {
+	return func(ctx fiber.Ctx) error {
+		start := time.Now()
+		err := ctx.Next()
+
+		fields := []appLogger.Field{
+			{Key: "method", Value: ctx.Method()},
+			{Key: "path", Value: ctx.Path()},
+			{Key: "status", Value: ctx.Response().StatusCode()},
+			{Key: "duration", Value: time.Since(start).String()},
+		}
+
+		if err != nil {
+			fields = append(fields, appLogger.Field{Key: "error", Value: err.Error()})
+			c.Logger.Error("request failed", fields...)
+			return err
+		}
+
+		c.Logger.Info("request completed", fields...)
+		return nil
+	}
 }

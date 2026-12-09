@@ -10,6 +10,7 @@ import (
 	"mini-advertisement-api/db/drivers"
 	"mini-advertisement-api/pkg/constant"
 	"mini-advertisement-api/pkg/fileupload"
+	"mini-advertisement-api/pkg/logger"
 	"mini-advertisement-api/pkg/utils"
 	"net/http"
 	"os"
@@ -49,6 +50,11 @@ func main() {
 		ExpiresDuration: expireDuration,
 	}
 
+	applog, err := logger.NewZapLogger(constant.APP_MODE)
+	if err != nil {
+		log.Fatalf("failed to create logger: %v\n", err)
+	}
+
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
@@ -56,7 +62,7 @@ func main() {
 		var cloudinary = cloudinaryConfig.InitCloudinary()
 
 		repository = dbConfig.InitDB()
-		app = api.NewApp(repository, cloudinary, jwtConfig)
+		app = api.NewApp(repository, cloudinary, jwtConfig, applog)
 
 		drivers.MigrateDB(repository)
 

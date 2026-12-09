@@ -15,12 +15,12 @@ import (
 	"github.com/gofiber/fiber/v3"
 	"github.com/gofiber/fiber/v3/middleware/helmet"
 
-	zapMiddleware "github.com/gofiber/contrib/v3/zap"
-	"go.uber.org/zap"
+	appLogger "mini-advertisement-api/pkg/logger"
+
 	"gorm.io/gorm"
 )
 
-func NewApp(repository *gorm.DB, cld *cloudinary.Cloudinary, jwtConfig middlewares.JWTConfig) *fiber.App {
+func NewApp(repository *gorm.DB, cld *cloudinary.Cloudinary, jwtConfig middlewares.JWTConfig, appLog appLogger.Logger) *fiber.App {
 	var (
 		app      = fiber.New()
 		uploader = &fileupload.CloudinaryUploader{Cld: cld}
@@ -28,7 +28,7 @@ func NewApp(repository *gorm.DB, cld *cloudinary.Cloudinary, jwtConfig middlewar
 		authService    = auth.New(repository)
 		userService    = users.New(repository)
 		productService = products.New(repository)
-		adService      = ads.New(repository)
+		adService      = ads.New(repository, appLog)
 
 		authHandler    = handlers.NewAuth(authService, jwtConfig)
 		usersHandler   = handlers.NewUsers(userService, uploader)
@@ -36,16 +36,9 @@ func NewApp(repository *gorm.DB, cld *cloudinary.Cloudinary, jwtConfig middlewar
 		adHandler      = handlers.NewAds(adService, uploader)
 	)
 
-	logger, _ := zap.NewProduction()
-	defer logger.Sync()
-
-	logMiddleware := middlewares.LoggerConfig{Config: zapMiddleware.Config{
-		Logger: logger,
-	}}
-
 	jwtMiddleware := jwtConfig.Init()
 
-	app.Use(logMiddleware.Init())
+	app.Use(middlewares.LoggerConfig{Logger: appLog}.Init())
 	app.Use(helmet.New()) // menambahkan header keamanan HTTP
 
 	authRoutes := app.Group("/api/v1/auth")
