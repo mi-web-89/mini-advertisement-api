@@ -3,6 +3,7 @@ package ads
 import (
 	"context"
 	"mini-advertisement-api/db/models"
+	"mini-advertisement-api/pkg/logger"
 
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
@@ -10,6 +11,7 @@ import (
 
 type create struct {
 	repository *gorm.DB
+	logger     logger.Logger
 }
 
 func (c create) Create(ctx context.Context, adReq *AdRequest) (Ad, error) {
@@ -22,17 +24,24 @@ func (c create) Create(ctx context.Context, adReq *AdRequest) (Ad, error) {
 		ProductID:  adReq.ProductID,
 	}
 
-	result := c.repository.Create(&ad)
+	result := c.repository.WithContext(ctx).Create(&ad)
 	record := new(Ad)
 
 	if err := result.Error; err != nil {
+		c.logger.Error("failed to create ad", logger.Field{Key: "error", Value: err})
 		return Ad{}, err
 	}
 
 	if err := result.WithContext(ctx).Preload(clause.Associations).
 		Last(record).Error; err != nil {
+		c.logger.Error(
+			"failed to fetch created ad",
+			logger.Field{Key: "ad_id", Value: ad.ID},
+			logger.Field{Key: "error", Value: err},
+		)
 		return Ad{}, err
 	}
 
+	c.logger.Info("ad created", logger.Field{Key: "ad_id", Value: record.ID})
 	return *record, nil
 }

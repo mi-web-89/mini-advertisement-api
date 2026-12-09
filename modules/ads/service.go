@@ -2,6 +2,7 @@ package ads
 
 import (
 	"context"
+	"mini-advertisement-api/pkg/logger"
 	"mini-advertisement-api/pkg/utils"
 
 	"gorm.io/gorm"
@@ -27,13 +28,13 @@ type service struct {
 
 var _ Service = (*service)(nil)
 
-func New(repository *gorm.DB) Service {
+func New(repository *gorm.DB, serviceLogger logger.Logger) Service {
 	return service{
-		getall:   getall{repository: repository},
-		getinfo:  getinfo{repository: repository},
-		get:      get{repository: repository},
-		create:   create{repository: repository},
-		update:   update{repository: repository, get: get{repository: repository}},
-		deleteAd: deleteAd{repository: repository, get: get{repository: repository}},
+		getall:   getall{repository: repository, logger: serviceLogger},
+		getinfo:  getinfo{repository: repository, logger: serviceLogger},
+		get:      get{repository: repository, logger: serviceLogger},
+		create:   create{repository: repository, logger: serviceLogger},
+		update:   update{repository: repository, logger: serviceLogger, get: get{repository: repository, logger: serviceLogger}},
+		deleteAd: deleteAd{repository: repository, get: get{repository: repository, logger: serviceLogger}},
 	}
 }

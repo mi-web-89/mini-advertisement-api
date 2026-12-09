@@ -3,12 +3,14 @@ package ads
 import (
 	"context"
 	"mini-advertisement-api/db/models"
+	"mini-advertisement-api/pkg/logger"
 
 	"gorm.io/gorm"
 )
 
 type update struct {
 	repository *gorm.DB
+	logger     logger.Logger
 	get
 }
 
@@ -25,6 +27,11 @@ func (u update) Update(ctx context.Context, id uint, adReq *AdRequest) (Ad, erro
 	result := u.repository.WithContext(ctx).Where("id = ?", id).Updates(&ad)
 
 	if err := result.Error; err != nil {
+		u.logger.Error(
+			"failed to update ad",
+			logger.Field{Key: "ad_id", Value: id},
+			logger.Field{Key: "error", Value: err},
+		)
 		return Ad{}, err
 	}
 
@@ -34,5 +41,6 @@ func (u update) Update(ctx context.Context, id uint, adReq *AdRequest) (Ad, erro
 		return Ad{}, err
 	}
 
+	u.logger.Info("ad updated", logger.Field{Key: "ad_id", Value: id})
 	return record, nil
 }
