@@ -50,7 +50,7 @@ func main() {
 		ExpiresDuration: expireDuration,
 	}
 
-	applog, err := logger.NewZapLogger(constant.APP_MODE)
+	applog, err := logger.NewZapLogger(utils.GetConfig(constant.APP_MODE))
 	if err != nil {
 		log.Fatalf("failed to create logger: %v\n", err)
 	}

@@ -6,7 +6,7 @@ package auth
 
 import (
 	"context"
-	"mini-advertisement-api/auth"
+	"mini-advertisement-api/modules/auth"
 
 	mock "github.com/stretchr/testify/mock"
 )
