@@ -1,8 +1,10 @@
 package handlers
 
 import (
+	"encoding/json"
 	"log"
 	"mini-advertisement-api/modules/ads"
+	"mini-advertisement-api/pkg/ai"
 	"mini-advertisement-api/pkg/constant"
 	"mini-advertisement-api/pkg/dtos"
 	"mini-advertisement-api/pkg/fileupload"
@@ -17,8 +19,9 @@ import (
 )
 
 type Ads struct {
-	ads      ads.Service
-	uploader fileupload.Uploader
+	ads            ads.Service
+	recommendation ai.Service
+	uploader       fileupload.Uploader
 }
 
 func (a Ads) GetAll(ctx fiber.Ctx) error {
@@ -67,7 +70,7 @@ func (a Ads) GetInfo(ctx fiber.Ctx) error {
 	})
 }
 
-func (b Ads) GetById(ctx fiber.Ctx) error {
+func (a Ads) GetById(ctx fiber.Ctx) error {
 	param := ctx.Params("id")
 
 	id, err := strconv.ParseUint(param, 10, 64)
@@ -79,7 +82,7 @@ func (b Ads) GetById(ctx fiber.Ctx) error {
 		})
 	}
 
-	ad, err := b.ads.GetByID(ctx.Context(), uint(id))
+	ad, err := a.ads.GetByID(ctx.Context(), uint(id))
 
 	if err != nil {
 		return ctx.Status(http.StatusNotFound).JSON(dtos.Response[any]{
@@ -269,10 +272,46 @@ func (a Ads) Delete(ctx fiber.Ctx) error {
 	})
 }
 
-func NewAds(ads ads.Service, uploader fileupload.Uploader) Ads {
+func (a Ads) GetCaptionRecommendation(ctx fiber.Ctx) error {
+	recommReq := ctx.Locals("validatedBody").(*ai.CaptionRecommendationRequest)
+
+	req := ai.CaptionRecommendationRequest{
+		ProductName:   recommReq.ProductName,
+		TargetAudiens: recommReq.TargetAudiens,
+	}
+
+	res, err := a.recommendation.GetCaptionRecommendation(req)
+	if err != nil {
+		return ctx.Status(http.StatusInternalServerError).JSON(dtos.Response[any]{
+			Status:  "failed",
+			Message: "get caption recommendation failed. Please retry soon",
+		})
+	}
+
+	resBody := res.Choices[0].Message.Content
+
+	var recommendations []ai.CaptionRecommendationResponse
+
+	err = json.Unmarshal([]byte(resBody), &recommendations)
+	if err != nil {
+		return ctx.Status(http.StatusInternalServerError).JSON(dtos.Response[any]{
+			Status:  "failed",
+			Message: "get caption recommendation failed. invalid response",
+		})
+	}
+
+	return ctx.Status(http.StatusOK).JSON(dtos.Response[[]ai.CaptionRecommendationResponse]{
+		Status:  "success",
+		Message: "caption idea recommendations",
+		Data:    recommendations,
+	})
+}
+
+func NewAds(ads ads.Service, uploader fileupload.Uploader, recommendation ai.Service) Ads {
 	adsHandler := Ads{
-		ads:      ads,
-		uploader: uploader,
+		ads:            ads,
+		uploader:       uploader,
+		recommendation: recommendation,
 	}
 
 	return adsHandler

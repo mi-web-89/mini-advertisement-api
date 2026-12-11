@@ -12,7 +12,7 @@ import (
 const BASE_URL = "https://openrouter.ai/api/v1"
 
 type Service interface {
-	GetBookRecommendation(req BookRecommendationRequest) (PromptResponse, error)
+	GetCaptionRecommendation(req CaptionRecommendationRequest) (PromptResponse, error)
 }
 
 type service struct {
@@ -27,11 +27,11 @@ func InitService() Service {
 	}
 }
 
-func (r *service) GetBookRecommendation(req BookRecommendationRequest) (PromptResponse, error) {
+func (r *service) GetCaptionRecommendation(req CaptionRecommendationRequest) (PromptResponse, error) {
 	var response PromptResponse
 
 	var model string = utils.GetConfig(constant.AI_MODEL)
-	var userPrompt string = fmt.Sprintf("Suggest top %v book recommendations about %v", req.Quantity, req.Topic)
+	var userPrompt string = fmt.Sprintf("Suggest top %v caption idea recommendations about %v", req.ProductName, req.TargetAudiens)
 
 	payload := map[string]any{
 		"model": model,

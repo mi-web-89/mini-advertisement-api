@@ -9,6 +9,7 @@ import (
 	"mini-advertisement-api/modules/auth"
 	"mini-advertisement-api/modules/products"
 	"mini-advertisement-api/modules/users"
+	"mini-advertisement-api/pkg/ai"
 	"mini-advertisement-api/pkg/fileupload"
 
 	"github.com/cloudinary/cloudinary-go/v2"
@@ -25,15 +26,16 @@ func NewApp(repository *gorm.DB, cld *cloudinary.Cloudinary, jwtConfig middlewar
 		app      = fiber.New()
 		uploader = &fileupload.CloudinaryUploader{Cld: cld}
 
-		authService    = auth.New(repository)
-		userService    = users.New(repository)
-		productService = products.New(repository)
-		adService      = ads.New(repository, appLog)
+		authService           = auth.New(repository)
+		userService           = users.New(repository)
+		productService        = products.New(repository)
+		adService             = ads.New(repository, appLog)
+		recommendationService = ai.InitService()
 
 		authHandler    = handlers.NewAuth(authService, jwtConfig)
 		usersHandler   = handlers.NewUsers(userService, uploader)
 		productHandler = handlers.NewProducts(productService)
-		adHandler      = handlers.NewAds(adService, uploader)
+		adHandler      = handlers.NewAds(adService, uploader, recommendationService)
 	)
 
 	jwtMiddleware := jwtConfig.Init()
@@ -63,6 +65,7 @@ func NewApp(repository *gorm.DB, cld *cloudinary.Cloudinary, jwtConfig middlewar
 	adRoutes.Post("/ads", middlewares.VerifyAdmin(), middlewares.ValidateBody(&ads.AdRequest{}), adHandler.Create)
 	adRoutes.Patch("/ads/:id", middlewares.VerifyAdmin(), middlewares.ValidateBody(&ads.AdRequest{}), adHandler.Update)
 	adRoutes.Delete("/ads/:id", middlewares.VerifyAdmin(), adHandler.Delete)
+	adRoutes.Post("/ads/recommendations", middlewares.ValidateBody(&ai.CaptionRecommendationRequest{}), adHandler.GetCaptionRecommendation)
 
 	return app
 }

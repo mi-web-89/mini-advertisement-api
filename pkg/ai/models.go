@@ -1,16 +1,13 @@
 package ai
 
-type BookRecommendationRequest struct {
-	Quantity uint   `json:"quantity" validate:"required,min=1"`
-	Topic    string `json:"topic" validate:"required"`
+type CaptionRecommendationRequest struct {
+	ProductName   string `json:"product_name" validate:"required"`
+	TargetAudiens string `json:"target_audiens" validate:"required"`
 }
 
-type BookRecommendationResponse struct {
-	Number    int    `json:"number"`
-	Title     string `json:"title"`
-	Summary   string `json:"summary"`
-	Publisher string `json:"publisher"`
-	Year      int    `json:"year"`
+type CaptionRecommendationResponse struct {
+	Number  int    `json:"number"`
+	Caption string `json:"caption"`
 }
 
 type PromptRequest struct {
